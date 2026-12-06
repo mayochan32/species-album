@@ -282,7 +282,8 @@ async function removeUnusedImages(observations) {
 }
 
 function imageUrlToFilePath(value) {
-  return path.join(root, "public", value.slice(1));
+  // パス形式は "/images/..." （旧形式）と "images/..." （新形式）の両方を受ける。
+  return path.join(root, "public", value.replace(/^\//, ""));
 }
 
 async function metadataForFile(file, cache) {
