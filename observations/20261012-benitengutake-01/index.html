@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="千代田区で観察したベニテングタケ。"><title>ベニテングタケ | 生き物アルバム</title><link rel="icon" href="/species-album/favicon.svg"><link rel="stylesheet" href="/species-album/styles/global.css?v=20260601-layout"></head> <body> <header class="site-header"> <a class="brand" href="/species-album/"> <span class="brand-mark" aria-hidden="true"></span> <span>生き物観察アルバム</span> </a> <nav aria-label="主要ナビゲーション"> <a href="/species-album/">TOP</a> <a href="/species-album/observations/">観察記録</a> <a href="/species-album/featured/">おすすめ</a> <a href="/species-album/groups/">分類</a> <a href="/species-album/tags/">タグ</a> <a href="/species-album/random/" data-random-link>ランダム</a> <a href="/species-album/unidentified/">未同定</a> <span class="nav-separator" aria-hidden="true"></span> <a href="/species-album/about/">このサイト</a> </nav> <div class="header-tools" aria-label="ページ操作"> <button type="button" class="history-button" data-history-back aria-label="戻る" title="戻る">←</button> <button type="button" class="history-button" data-history-forward aria-label="進む" title="進む">→</button> <form class="header-search" action="/species-album/tags/" method="get"> <label class="sr-only" for="site-search">検索</label> <input id="site-search" type="search" name="q" placeholder="検索"> </form> </div> </header> <main>  <nav class="top-photo-nav" data-photo-nav="all" aria-label="写真の前後移動"> <span class="top-photo-nav-placeholder"></span> <a class="top-photo-nav-index" href="/species-album/observations/">観察記録一覧</a> <a class="top-photo-nav-link next" href="/species-album/observations/20260525-tanuki-01/"> <span>次の写真 →</span> <strong>タヌキ</strong> </a> </nav> <article class="detail"> <figure class="detail-image"> <a class="detail-image-link" href="/species-album/observations/20261012-benitengutake-01/photo/" aria-label="ベニテングタケの写真を大きく表示"> <img src="/species-album/images/large/20261012-benitengutake-01-c1e7abc7.webp" alt="ベニテングタケの写真"> </a> </figure> <div class="detail-body"> <p class="eyebrow">千代田区 / 2026年10月12日</p> <h1>ベニテングタケ</h1> <p class="scientific"><em>Amanita muscaria</em></p> <p>千代田区で観察したベニテングタケ。</p> <dl class="facts"> <div><dt>日付</dt><dd>2026年10月12日</dd></div> <div><dt>観察地</dt><dd>日本 東京都 千代田区</dd></div> <div><dt>分類</dt><dd>菌類 / テングタケ科</dd></div>    </dl> <div class="tag-row"> <a href="/species-album/tags/%E5%8D%83%E4%BB%A3%E7%94%B0%E5%8C%BA%E3%81%AE%E7%94%9F%E3%81%8D%E7%89%A9/">千代田区の生き物</a><a href="/species-album/tags/%E8%8F%8C%E9%A1%9E/">菌類</a><a href="/species-album/tags/%E3%83%86%E3%83%B3%E3%82%B0%E3%82%BF%E3%82%B1%E7%A7%91/">テングタケ科</a><a href="/species-album/tags/%E3%83%99%E3%83%8B%E3%83%86%E3%83%B3%E3%82%B0%E3%82%BF%E3%82%B1/">ベニテングタケ</a> <a href="/species-album/seasons/%E7%A7%8B/">秋</a> <a href="/species-album/months/2026-10/">2026年10月</a> <a href="/species-album/month-of-year/10/">10月</a> </div> <section class="observation-location"> <div class="location-copy"> <h2>観察地</h2> <p>日本 東京都 千代田区の中心付近を表示しています。生き物の保全のため、詳しい撮影場所は公開していません。</p> </div> <div class="observation-map" data-map data-lat="35.6812" data-lng="139.7671" data-zoom="7" data-label="日本 東京都 千代田区" tabindex="0" role="application" aria-label="日本 東京都 千代田区の地図"> <div class="map-tiles" data-map-tiles></div> <div class="map-marker" data-map-marker aria-hidden="true"> <span class="map-marker-range"></span> <span class="map-marker-dot"></span> <span class="map-marker-label">ベニテングタケ（千代田区）</span> </div> <div class="map-controls" aria-label="地図操作"> <button type="button" data-map-zoom-out aria-label="地図を縮小">−</button> <button type="button" data-map-zoom-in aria-label="地図を拡大">+</button> </div> <p class="map-attribution">
+© <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">OpenStreetMap</a> </p> </div> </section> </div> </article> <script>
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("view") === "featured") {
+      document.querySelector('[data-photo-nav="all"]')?.setAttribute("hidden", "");
+      document.querySelector('[data-photo-nav="featured"]')?.removeAttribute("hidden");
+      const imageLink = document.querySelector(".detail-image-link");
+      if (imageLink instanceof HTMLAnchorElement) {
+        imageLink.search = "view=featured";
+      }
+    }
+
+    const tileSize = 256;
+    const minZoom = 1;
+    const maxZoom = 18;
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function mod(value, size) {
+      return ((value % size) + size) % size;
+    }
+
+    function project(lat, lng, zoom) {
+      const scale = tileSize * 2 ** zoom;
+      const sinLat = Math.sin((clamp(lat, -85.05112878, 85.05112878) * Math.PI) / 180);
+      return {
+        x: ((lng + 180) / 360) * scale,
+        y: (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale
+      };
+    }
+
+    function unproject(x, y, zoom) {
+      const scale = tileSize * 2 ** zoom;
+      const lng = (x / scale) * 360 - 180;
+      const n = Math.PI - (2 * Math.PI * y) / scale;
+      const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+      return { lat, lng };
+    }
+
+    document.querySelectorAll("[data-map]").forEach((map) => {
+      const tiles = map.querySelector("[data-map-tiles]");
+      const marker = map.querySelector("[data-map-marker]");
+      if (!(map instanceof HTMLElement) || !(tiles instanceof HTMLElement) || !(marker instanceof HTMLElement)) return;
+
+      const initialLat = Number(map.dataset.lat);
+      const initialLng = Number(map.dataset.lng);
+      const initialZoom = clamp(Math.round(Number(map.dataset.zoom) || 7), minZoom, maxZoom);
+      const state = {
+        zoom: initialZoom,
+        center: project(initialLat, initialLng, initialZoom),
+        dragging: false,
+        pointerId: null,
+        lastX: 0,
+        lastY: 0
+      };
+
+      function setCenterFromLatLng(lat, lng) {
+        state.center = project(lat, lng, state.zoom);
+      }
+
+      function changeZoom(delta) {
+        const latLng = unproject(state.center.x, state.center.y, state.zoom);
+        state.zoom = clamp(state.zoom + delta, minZoom, maxZoom);
+        setCenterFromLatLng(latLng.lat, latLng.lng);
+        render();
+      }
+
+      function render() {
+        const rect = map.getBoundingClientRect();
+        const cols = Math.ceil(rect.width / tileSize) + 2;
+        const rows = Math.ceil(rect.height / tileSize) + 2;
+        const startX = Math.floor((state.center.x - rect.width / 2) / tileSize);
+        const startY = Math.floor((state.center.y - rect.height / 2) / tileSize);
+        const offsetX = rect.width / 2 - state.center.x + startX * tileSize;
+        const offsetY = rect.height / 2 - state.center.y + startY * tileSize;
+        const maxTile = 2 ** state.zoom;
+        const fragment = document.createDocumentFragment();
+
+        tiles.replaceChildren();
+        for (let y = 0; y < rows; y += 1) {
+          const tileY = startY + y;
+          if (tileY < 0 || tileY >= maxTile) continue;
+          for (let x = 0; x < cols; x += 1) {
+            const tileX = startX + x;
+            const img = document.createElement("img");
+            img.className = "map-tile";
+            img.alt = "";
+            img.draggable = false;
+            img.loading = "lazy";
+            img.src = `https://tile.openstreetmap.org/${state.zoom}/${mod(tileX, maxTile)}/${tileY}.png`;
+            img.style.transform = `translate(${offsetX + x * tileSize}px, ${offsetY + y * tileSize}px)`;
+            fragment.appendChild(img);
+          }
+        }
+        tiles.appendChild(fragment);
+
+        const markerPoint = project(initialLat, initialLng, state.zoom);
+        const markerX = rect.width / 2 + markerPoint.x - state.center.x;
+        const markerY = rect.height / 2 + markerPoint.y - state.center.y;
+        marker.style.transform = `translate(${markerX}px, ${markerY}px) translate(-50%, -50%)`;
+      }
+
+      map.querySelector("[data-map-zoom-in]")?.addEventListener("click", () => changeZoom(1));
+      map.querySelector("[data-map-zoom-out]")?.addEventListener("click", () => changeZoom(-1));
+
+      map.addEventListener("wheel", (event) => {
+        event.preventDefault();
+        changeZoom(event.deltaY < 0 ? 1 : -1);
+      }, { passive: false });
+
+      map.addEventListener("pointerdown", (event) => {
+        state.dragging = true;
+        state.pointerId = event.pointerId;
+        state.lastX = event.clientX;
+        state.lastY = event.clientY;
+        map.setPointerCapture(event.pointerId);
+      });
+
+      map.addEventListener("pointermove", (event) => {
+        if (!state.dragging || state.pointerId !== event.pointerId) return;
+        state.center.x -= event.clientX - state.lastX;
+        state.center.y -= event.clientY - state.lastY;
+        state.lastX = event.clientX;
+        state.lastY = event.clientY;
+        render();
+      });
+
+      map.addEventListener("pointerup", (event) => {
+        state.dragging = false;
+        state.pointerId = null;
+        map.releasePointerCapture(event.pointerId);
+      });
+
+      map.addEventListener("keydown", (event) => {
+        const step = 96;
+        if (event.key === "+" || event.key === "=") changeZoom(1);
+        else if (event.key === "-") changeZoom(-1);
+        else if (event.key === "ArrowLeft") state.center.x -= step;
+        else if (event.key === "ArrowRight") state.center.x += step;
+        else if (event.key === "ArrowUp") state.center.y -= step;
+        else if (event.key === "ArrowDown") state.center.y += step;
+        else return;
+        event.preventDefault();
+        render();
+      });
+
+      new ResizeObserver(render).observe(map);
+      render();
+    });
+  </script>  </main> <footer class="site-footer"> <p>特徴点や個体差も確認できるように同じ種、同じ個体でも複数の写真を掲載しています。</p> <p>撮影地は保全のため千代田区までの表示にしています。</p> <p>種の同定にAIを使用しています。間違いがありましたらご連絡いただけると助かります。</p> <p>写真の著作権は サイト運営者 にあります。無断での転載・再配布・二次利用はご遠慮ください。使用を希望される場合は <a href="/species-album/mailto:you@example.com">you@example.com</a> までご連絡ください。</p> </footer> <script>(function(){const randomObservationSlugs = ["20261012-benitengutake-01","20260525-tanuki-01","20260524-kawasemi-01","20260524-namiageha-01","20260405-someiyoshino-01"];
+const randomObservationBasePath = "/species-album/observations/";
+
+      const siteSearch = document.querySelector("#site-search");
+      if (siteSearch instanceof HTMLInputElement) {
+        siteSearch.value = new URLSearchParams(window.location.search).get("q") ?? "";
+      }
+      document.querySelector("[data-history-back]")?.addEventListener("click", () => history.back());
+      document.querySelector("[data-history-forward]")?.addEventListener("click", () => history.forward());
+
+      document.querySelector("[data-random-link]")?.addEventListener("click", (event) => {
+        if (!randomObservationSlugs.length) return;
+        event.preventDefault();
+        const index = Math.floor(Math.random() * randomObservationSlugs.length);
+        window.location.href = `${randomObservationBasePath}${randomObservationSlugs[index]}/`;
+      });
+    })();</script> </body> </html>

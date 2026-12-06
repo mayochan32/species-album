@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="東京都千代田区で観察した生き物の写真をランダムに表示します。"><title>ランダム観察 | 生き物アルバム</title><link rel="icon" href="/species-album/favicon.svg"><link rel="stylesheet" href="/species-album/styles/global.css?v=20260601-layout"></head> <body> <header class="site-header"> <a class="brand" href="/species-album/"> <span class="brand-mark" aria-hidden="true"></span> <span>生き物観察アルバム</span> </a> <nav aria-label="主要ナビゲーション"> <a href="/species-album/">TOP</a> <a href="/species-album/observations/">観察記録</a> <a href="/species-album/featured/">おすすめ</a> <a href="/species-album/groups/">分類</a> <a href="/species-album/tags/">タグ</a> <a href="/species-album/random/" data-random-link>ランダム</a> <a href="/species-album/unidentified/">未同定</a> <span class="nav-separator" aria-hidden="true"></span> <a href="/species-album/about/">このサイト</a> </nav> <div class="header-tools" aria-label="ページ操作"> <button type="button" class="history-button" data-history-back aria-label="戻る" title="戻る">←</button> <button type="button" class="history-button" data-history-forward aria-label="進む" title="進む">→</button> <form class="header-search" action="/species-album/tags/" method="get"> <label class="sr-only" for="site-search">検索</label> <input id="site-search" type="search" name="q" placeholder="検索"> </form> </div> </header> <main>  <section class="page-title"> <p class="eyebrow">Random</p> <h1>ランダム観察</h1> <p>観察記録をランダムにひとつ選んでいます。</p> </section> <section class="random-panel" data-random-observation> <p class="muted-note">移動しない場合は、下のボタンからもう一度選んでください。</p> <button type="button" class="primary-action" data-random-button>ランダムに見る</button> <div class="random-preview" data-random-preview hidden></div> </section> <script>(function(){const randomItems = [{"slug":"20261012-benitengutake-01","title":"ベニテングタケ","thumb":"/species-album/images/thumb/20261012-benitengutake-01-c1e7abc7.webp"},{"slug":"20260525-tanuki-01","title":"タヌキ","thumb":"/species-album/images/thumb/20260525-tanuki-01-a0855fb8.webp"},{"slug":"20260524-kawasemi-01","title":"カワセミ","thumb":"/species-album/images/thumb/20260524-kawasemi-01-37d0a930.webp"},{"slug":"20260524-namiageha-01","title":"ナミアゲハ","thumb":"/species-album/images/thumb/20260524-namiageha-01-de5b7e1e.webp"},{"slug":"20260405-someiyoshino-01","title":"ソメイヨシノ","thumb":"/species-album/images/thumb/20260405-someiyoshino-01-fdd76483.webp"}];
+const observationBasePath = "/species-album/observations/";
+
+    const items = randomItems;
+    const button = document.querySelector("[data-random-button]");
+    const preview = document.querySelector("[data-random-preview]");
+
+    function pickRandomItem() {
+      if (!items.length) return null;
+      const index = Math.floor(Math.random() * items.length);
+      return items[index];
+    }
+
+    function goRandom() {
+      const item = pickRandomItem();
+      if (!item) return;
+      if (preview) {
+        preview.hidden = false;
+        preview.innerHTML = `
+          <img src="${item.thumb}" alt="${item.title}の写真" />
+          <span>${item.title}</span>
+        `;
+      }
+      window.location.href = `${observationBasePath}${item.slug}/`;
+    }
+
+    button?.addEventListener("click", goRandom);
+    window.setTimeout(goRandom, 250);
+  })();</script>  </main> <footer class="site-footer"> <p>特徴点や個体差も確認できるように同じ種、同じ個体でも複数の写真を掲載しています。</p> <p>撮影地は保全のため千代田区までの表示にしています。</p> <p>種の同定にAIを使用しています。間違いがありましたらご連絡いただけると助かります。</p> <p>写真の著作権は サイト運営者 にあります。無断での転載・再配布・二次利用はご遠慮ください。使用を希望される場合は <a href="/species-album/mailto:you@example.com">you@example.com</a> までご連絡ください。</p> </footer> <script>(function(){const randomObservationSlugs = ["20261012-benitengutake-01","20260525-tanuki-01","20260524-kawasemi-01","20260524-namiageha-01","20260405-someiyoshino-01"];
+const randomObservationBasePath = "/species-album/observations/";
+
+      const siteSearch = document.querySelector("#site-search");
+      if (siteSearch instanceof HTMLInputElement) {
+        siteSearch.value = new URLSearchParams(window.location.search).get("q") ?? "";
+      }
+      document.querySelector("[data-history-back]")?.addEventListener("click", () => history.back());
+      document.querySelector("[data-history-forward]")?.addEventListener("click", () => history.forward());
+
+      document.querySelector("[data-random-link]")?.addEventListener("click", (event) => {
+        if (!randomObservationSlugs.length) return;
+        event.preventDefault();
+        const index = Math.floor(Math.random() * randomObservationSlugs.length);
+        window.location.href = `${randomObservationBasePath}${randomObservationSlugs[index]}/`;
+      });
+    })();</script> </body> </html>

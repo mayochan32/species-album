@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="東京都千代田区で観察した生き物の写真から、特におすすめの写真をまとめた一覧です。"><title>おすすめ | 生き物アルバム</title><link rel="icon" href="/species-album/favicon.svg"><link rel="stylesheet" href="/species-album/styles/global.css?v=20260601-layout"></head> <body> <header class="site-header"> <a class="brand" href="/species-album/"> <span class="brand-mark" aria-hidden="true"></span> <span>生き物観察アルバム</span> </a> <nav aria-label="主要ナビゲーション"> <a href="/species-album/">TOP</a> <a href="/species-album/observations/">観察記録</a> <a href="/species-album/featured/">おすすめ</a> <a href="/species-album/groups/">分類</a> <a href="/species-album/tags/">タグ</a> <a href="/species-album/random/" data-random-link>ランダム</a> <a href="/species-album/unidentified/">未同定</a> <span class="nav-separator" aria-hidden="true"></span> <a href="/species-album/about/">このサイト</a> </nav> <div class="header-tools" aria-label="ページ操作"> <button type="button" class="history-button" data-history-back aria-label="戻る" title="戻る">←</button> <button type="button" class="history-button" data-history-forward aria-label="進む" title="進む">→</button> <form class="header-search" action="/species-album/tags/" method="get"> <label class="sr-only" for="site-search">検索</label> <input id="site-search" type="search" name="q" placeholder="検索"> </form> </div> </header> <main>  <section class="page-title"> <p class="eyebrow">Featured</p> <h1>おすすめ</h1> <p>特に綺麗に撮れた写真や、じっくり見てほしい観察記録をまとめています。</p> </section> <nav class="page-size-switcher" aria-label="表示枚数"> <span>表示枚数</span> <div> <a href="/species-album/featured/12/"> 12枚
+</a><a href="/species-album/featured/" aria-current="page"> 60枚
+</a><a href="/species-album/featured/120/"> 120枚
+</a><a href="/species-album/featured/240/"> 240枚
+</a> </div> </nav> <div class="paginated-observation-list">  <section class="empty-state"><div class="empty-visual" aria-hidden="true"></div><h2>写真を追加すると、ここに観察記録が並びます。</h2><p><code>selected/</code> に <code>YYYYMMDD_和名_連番_任意メモ.jpg</code> の形式で写真を入れて、<code>npm run ingest</code> を実行してください。</p></section>  </div>  </main> <footer class="site-footer"> <p>特徴点や個体差も確認できるように同じ種、同じ個体でも複数の写真を掲載しています。</p> <p>撮影地は保全のため千代田区までの表示にしています。</p> <p>種の同定にAIを使用しています。間違いがありましたらご連絡いただけると助かります。</p> <p>写真の著作権は サイト運営者 にあります。無断での転載・再配布・二次利用はご遠慮ください。使用を希望される場合は <a href="/species-album/mailto:you@example.com">you@example.com</a> までご連絡ください。</p> </footer> <script>(function(){const randomObservationSlugs = ["20261012-benitengutake-01","20260525-tanuki-01","20260524-kawasemi-01","20260524-namiageha-01","20260405-someiyoshino-01"];
+const randomObservationBasePath = "/species-album/observations/";
+
+      const siteSearch = document.querySelector("#site-search");
+      if (siteSearch instanceof HTMLInputElement) {
+        siteSearch.value = new URLSearchParams(window.location.search).get("q") ?? "";
+      }
+      document.querySelector("[data-history-back]")?.addEventListener("click", () => history.back());
+      document.querySelector("[data-history-forward]")?.addEventListener("click", () => history.forward());
+
+      document.querySelector("[data-random-link]")?.addEventListener("click", (event) => {
+        if (!randomObservationSlugs.length) return;
+        event.preventDefault();
+        const index = Math.floor(Math.random() * randomObservationSlugs.length);
+        window.location.href = `${randomObservationBasePath}${randomObservationSlugs[index]}/`;
+      });
+    })();</script> </body> </html>
