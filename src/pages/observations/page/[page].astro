@@ -1,0 +1,37 @@
+---
+import { site, areaLabel, areaTag } from "../../../config/site.mjs";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PageSizeNav from "../../../components/PageSizeNav.astro";
+import PaginatedObservationList from "../../../components/PaginatedObservationList.astro";
+import { allObservations } from "../../../lib/observations";
+import { DEFAULT_OBSERVATION_PAGE_SIZE, OBSERVATION_PAGE_SIZE_OPTIONS, observationBasePathFor, pageCountFor } from "../../../lib/pagination";
+
+export function getStaticPaths() {
+  return Array.from({ length: Math.max(0, pageCountFor(allObservations, DEFAULT_OBSERVATION_PAGE_SIZE) - 1) }, (_, index) => {
+    const page = index + 2;
+    return { params: { page: String(page) }, props: { page } };
+  });
+}
+
+const { page } = Astro.props;
+---
+<BaseLayout title={`観察記録 ${page}ページ目 | ${site.shortName}`}>
+  <section class="page-title">
+    <p class="eyebrow">Observations</p>
+    <h1>観察記録</h1>
+    <p>すべて{areaLabel}で観察した生き物です。撮影日が新しい順に表示しています。</p>
+  </section>
+  <PageSizeNav
+    currentPageSize={DEFAULT_OBSERVATION_PAGE_SIZE}
+    pageSizeOptions={OBSERVATION_PAGE_SIZE_OPTIONS}
+    basePathFor={observationBasePathFor}
+    label="表示枚数"
+  />
+  <PaginatedObservationList
+    observations={allObservations}
+    basePath="/observations/"
+    page={page}
+    pageSize={DEFAULT_OBSERVATION_PAGE_SIZE}
+    sortable
+  />
+</BaseLayout>

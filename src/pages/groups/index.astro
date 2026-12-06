@@ -1,0 +1,77 @@
+---
+import { site, areaLabel, areaTag } from "../../config/site.mjs";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  allMonthNumbers,
+  allMonths,
+  allSeasons,
+  formatMonth,
+  formatMonthNumber,
+  groupSections,
+  observationsByGroup,
+  observationsByMonth,
+  observationsByMonthNumber,
+  observationsBySeason
+} from "../../lib/observations";
+---
+<BaseLayout title={`分類 | ${site.shortName}`}>
+  <section class="page-title">
+    <p class="eyebrow">Groups</p>
+    <h1>分類</h1>
+    <p>分類、季節、撮影月から観察記録を探せます。</p>
+  </section>
+  {groupSections.map((section) => (
+    <section class="directory-block">
+      <h2>{section.label}</h2>
+      <div class="list-panel tag-panel">
+        {section.groups.map((group) => (
+          <a href={`/groups/${encodeURIComponent(group)}/`}>
+            <span>{group}</span>
+            <small>{observationsByGroup(group).length}</small>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+  {groupSections.length === 0 ? (
+    <section class="directory-block">
+      <h2>分類</h2>
+      <div class="list-panel tag-panel">
+        <p>まだ分類はありません。</p>
+      </div>
+    </section>
+  ) : null}
+  <section class="directory-block">
+    <h2>季節</h2>
+    <div class="list-panel tag-panel">
+      {allSeasons.length > 0 ? allSeasons.map((season) => (
+        <a href={`/seasons/${encodeURIComponent(season)}/`}>
+          <span>{season}</span>
+          <small>{observationsBySeason(season).length}</small>
+        </a>
+      )) : <p>まだ季節別の記録はありません。</p>}
+    </div>
+  </section>
+  <section class="directory-block">
+    <h2>月</h2>
+    <div class="list-panel tag-panel">
+      {allMonthNumbers.length > 0 ? allMonthNumbers.map((month) => (
+        <a href={`/month-of-year/${month}/`}>
+          <span>{formatMonthNumber(month)}</span>
+          <small>{observationsByMonthNumber(month).length}</small>
+        </a>
+      )) : <p>まだ月別の記録はありません。</p>}
+    </div>
+  </section>
+  <section class="directory-block">
+    <h2>年月</h2>
+    <div class="list-panel tag-panel">
+      {allMonths.length > 0 ? allMonths.map((month) => (
+        <a href={`/months/${month}/`}>
+          <span>{formatMonth(month)}</span>
+          <small>{observationsByMonth(month).length}</small>
+        </a>
+      )) : <p>まだ年月別の記録はありません。</p>}
+    </div>
+  </section>
+</BaseLayout>

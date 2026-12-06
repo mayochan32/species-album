@@ -1,0 +1,323 @@
+---
+import { site, areaLabel, areaTag } from "../../config/site.mjs";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ObservationGrid from "../../components/ObservationGrid.astro";
+import {
+  allFeaturedObservations,
+  allObservations,
+  formatDate,
+  formatMonth,
+  formatMonthNumber,
+  monthKeyForDate,
+  monthNumberForDate,
+  seasonForDate
+} from "../../lib/observations";
+
+export function getStaticPaths() {
+  const featuredIndexes = new Map(allFeaturedObservations.map((item, index) => [item.slug, index]));
+
+  return allObservations.map((item, index) => ({
+    params: { slug: item.slug },
+    props: {
+      item,
+      previousItem: allObservations[index - 1] ?? null,
+      nextItem: allObservations[index + 1] ?? null,
+      featuredPreviousItem: featuredIndexes.has(item.slug)
+        ? allFeaturedObservations[featuredIndexes.get(item.slug) - 1] ?? null
+        : null,
+      featuredNextItem: featuredIndexes.has(item.slug)
+        ? allFeaturedObservations[featuredIndexes.get(item.slug) + 1] ?? null
+        : null
+    }
+  }));
+}
+
+const { item, previousItem, nextItem, featuredPreviousItem, featuredNextItem } = Astro.props;
+const equipmentParts = [
+  [item.camera.make, item.camera.model].filter(Boolean).join(" "),
+  item.camera.lens,
+].filter(Boolean);
+const settingParts = [
+  item.camera.focalLength,
+  item.camera.aperture,
+  item.camera.shutterSpeed,
+  item.camera.iso ? `ISO ${item.camera.iso}` : null
+].filter(Boolean);
+const season = seasonForDate(item.date);
+const monthKey = monthKeyForDate(item.date);
+const monthNumber = monthNumberForDate(item.date);
+const sameSpeciesObservations = allObservations.filter((entry) =>
+  entry.japaneseName === item.japaneseName && entry.slug !== item.slug
+);
+const locationLabel = item.location?.label
+  || [item.location?.country, item.location?.region, item.location?.municipality].filter(Boolean).join(" ")
+  || "生息地記録なし";
+const mapMarkerLabel = item.location?.municipality
+  ? `${item.title}（${item.location.municipality}）`
+  : item.title;
+---
+<BaseLayout title={`${item.title} | ${site.shortName}`} description={item.caption}>
+  <nav class="top-photo-nav" data-photo-nav="all" aria-label="写真の前後移動">
+    {previousItem ? (
+      <a class="top-photo-nav-link previous" href={`/observations/${previousItem.slug}/`}>
+        <span>← 前の写真</span>
+        <strong>{previousItem.title}</strong>
+      </a>
+    ) : <span class="top-photo-nav-placeholder"></span>}
+    <a class="top-photo-nav-index" href="/observations/">観察記録一覧</a>
+    {nextItem ? (
+      <a class="top-photo-nav-link next" href={`/observations/${nextItem.slug}/`}>
+        <span>次の写真 →</span>
+        <strong>{nextItem.title}</strong>
+      </a>
+    ) : <span class="top-photo-nav-placeholder"></span>}
+  </nav>
+  {item.featured && (
+    <nav class="top-photo-nav" data-photo-nav="featured" aria-label="おすすめ写真の前後移動" hidden>
+      {featuredPreviousItem ? (
+        <a class="top-photo-nav-link previous" href={`/observations/${featuredPreviousItem.slug}/?view=featured`}>
+          <span>← 前のおすすめ</span>
+          <strong>{featuredPreviousItem.title}</strong>
+        </a>
+      ) : <span class="top-photo-nav-placeholder"></span>}
+      <a class="top-photo-nav-index" href="/featured/">おすすめ一覧</a>
+      {featuredNextItem ? (
+        <a class="top-photo-nav-link next" href={`/observations/${featuredNextItem.slug}/?view=featured`}>
+          <span>次のおすすめ →</span>
+          <strong>{featuredNextItem.title}</strong>
+        </a>
+      ) : <span class="top-photo-nav-placeholder"></span>}
+    </nav>
+  )}
+  <article class="detail">
+    <figure class="detail-image">
+      <a class="detail-image-link" href={`/observations/${item.slug}/photo/`} aria-label={`${item.title}の写真を大きく表示`}>
+        <img src={item.image.large} alt={`${item.title}の写真`} />
+      </a>
+    </figure>
+    <div class="detail-body">
+      <p class="eyebrow">{item.area} / {formatDate(item.date)}</p>
+      <h1>{item.title}</h1>
+      {item.scientificName && <p class="scientific"><em>{item.scientificName}</em></p>}
+      <p>{item.caption}</p>
+      <dl class="facts">
+        <div><dt>日付</dt><dd>{formatDate(item.date)}</dd></div>
+        <div><dt>観察地</dt><dd>{locationLabel}</dd></div>
+        <div><dt>分類</dt><dd>{[item.group, item.family].filter(Boolean).join(" / ") || "未登録"}</dd></div>
+        {item.memo && <div><dt>メモ</dt><dd>{item.memo}</dd></div>}
+        {equipmentParts.length > 0 && <div><dt>機材</dt><dd>{equipmentParts.join(" / ")}</dd></div>}
+        {settingParts.length > 0 && <div><dt>撮影設定</dt><dd>{settingParts.join(" / ")}</dd></div>}
+      </dl>
+      <div class="tag-row">
+        {item.tags.map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>)}
+        <a href={`/seasons/${encodeURIComponent(season)}/`}>{season}</a>
+        <a href={`/months/${monthKey}/`}>{formatMonth(monthKey)}</a>
+        <a href={`/month-of-year/${monthNumber}/`}>{formatMonthNumber(monthNumber)}</a>
+      </div>
+      <section class="observation-location">
+        <div class="location-copy">
+          <h2>観察地</h2>
+          {item.location ? (
+            <p>{locationLabel}の中心付近を表示しています。生き物の保全のため、詳しい撮影場所は公開していません。</p>
+          ) : (
+            <p>生息地記録なし</p>
+          )}
+        </div>
+        {item.location ? (
+          <div
+            class="observation-map"
+            data-map
+            data-lat={item.location.latitude}
+            data-lng={item.location.longitude}
+            data-zoom={item.location.zoom}
+            data-label={locationLabel}
+            tabindex="0"
+            role="application"
+            aria-label={`${locationLabel}の地図`}
+          >
+            <div class="map-tiles" data-map-tiles></div>
+            <div class="map-marker" data-map-marker aria-hidden="true">
+              <span class="map-marker-range"></span>
+              <span class="map-marker-dot"></span>
+              <span class="map-marker-label">{mapMarkerLabel}</span>
+            </div>
+            <div class="map-controls" aria-label="地図操作">
+              <button type="button" data-map-zoom-out aria-label="地図を縮小">−</button>
+              <button type="button" data-map-zoom-in aria-label="地図を拡大">+</button>
+            </div>
+            <p class="map-attribution">
+              © <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">OpenStreetMap</a>
+            </p>
+          </div>
+        ) : (
+          <div class="location-empty">生息地記録なし</div>
+        )}
+      </section>
+    </div>
+  </article>
+  {sameSpeciesObservations.length > 0 && (
+    <section class="section related-observations">
+      <div class="section-heading">
+        <div>
+          <h2>同じ種の写真</h2>
+          <p>{item.title}の別の写真です。角度や個体差を見比べられます。</p>
+        </div>
+        <a href={`/tags/${encodeURIComponent(item.japaneseName)}/`}>
+          すべて見る
+        </a>
+      </div>
+      <ObservationGrid observations={sameSpeciesObservations} />
+    </section>
+  )}
+  <script is:inline>
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("view") === "featured") {
+      document.querySelector('[data-photo-nav="all"]')?.setAttribute("hidden", "");
+      document.querySelector('[data-photo-nav="featured"]')?.removeAttribute("hidden");
+      const imageLink = document.querySelector(".detail-image-link");
+      if (imageLink instanceof HTMLAnchorElement) {
+        imageLink.search = "view=featured";
+      }
+    }
+
+    const tileSize = 256;
+    const minZoom = 1;
+    const maxZoom = 18;
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function mod(value, size) {
+      return ((value % size) + size) % size;
+    }
+
+    function project(lat, lng, zoom) {
+      const scale = tileSize * 2 ** zoom;
+      const sinLat = Math.sin((clamp(lat, -85.05112878, 85.05112878) * Math.PI) / 180);
+      return {
+        x: ((lng + 180) / 360) * scale,
+        y: (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale
+      };
+    }
+
+    function unproject(x, y, zoom) {
+      const scale = tileSize * 2 ** zoom;
+      const lng = (x / scale) * 360 - 180;
+      const n = Math.PI - (2 * Math.PI * y) / scale;
+      const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+      return { lat, lng };
+    }
+
+    document.querySelectorAll("[data-map]").forEach((map) => {
+      const tiles = map.querySelector("[data-map-tiles]");
+      const marker = map.querySelector("[data-map-marker]");
+      if (!(map instanceof HTMLElement) || !(tiles instanceof HTMLElement) || !(marker instanceof HTMLElement)) return;
+
+      const initialLat = Number(map.dataset.lat);
+      const initialLng = Number(map.dataset.lng);
+      const initialZoom = clamp(Math.round(Number(map.dataset.zoom) || 7), minZoom, maxZoom);
+      const state = {
+        zoom: initialZoom,
+        center: project(initialLat, initialLng, initialZoom),
+        dragging: false,
+        pointerId: null,
+        lastX: 0,
+        lastY: 0
+      };
+
+      function setCenterFromLatLng(lat, lng) {
+        state.center = project(lat, lng, state.zoom);
+      }
+
+      function changeZoom(delta) {
+        const latLng = unproject(state.center.x, state.center.y, state.zoom);
+        state.zoom = clamp(state.zoom + delta, minZoom, maxZoom);
+        setCenterFromLatLng(latLng.lat, latLng.lng);
+        render();
+      }
+
+      function render() {
+        const rect = map.getBoundingClientRect();
+        const cols = Math.ceil(rect.width / tileSize) + 2;
+        const rows = Math.ceil(rect.height / tileSize) + 2;
+        const startX = Math.floor((state.center.x - rect.width / 2) / tileSize);
+        const startY = Math.floor((state.center.y - rect.height / 2) / tileSize);
+        const offsetX = rect.width / 2 - state.center.x + startX * tileSize;
+        const offsetY = rect.height / 2 - state.center.y + startY * tileSize;
+        const maxTile = 2 ** state.zoom;
+        const fragment = document.createDocumentFragment();
+
+        tiles.replaceChildren();
+        for (let y = 0; y < rows; y += 1) {
+          const tileY = startY + y;
+          if (tileY < 0 || tileY >= maxTile) continue;
+          for (let x = 0; x < cols; x += 1) {
+            const tileX = startX + x;
+            const img = document.createElement("img");
+            img.className = "map-tile";
+            img.alt = "";
+            img.draggable = false;
+            img.loading = "lazy";
+            img.src = `https://tile.openstreetmap.org/${state.zoom}/${mod(tileX, maxTile)}/${tileY}.png`;
+            img.style.transform = `translate(${offsetX + x * tileSize}px, ${offsetY + y * tileSize}px)`;
+            fragment.appendChild(img);
+          }
+        }
+        tiles.appendChild(fragment);
+
+        const markerPoint = project(initialLat, initialLng, state.zoom);
+        const markerX = rect.width / 2 + markerPoint.x - state.center.x;
+        const markerY = rect.height / 2 + markerPoint.y - state.center.y;
+        marker.style.transform = `translate(${markerX}px, ${markerY}px) translate(-50%, -50%)`;
+      }
+
+      map.querySelector("[data-map-zoom-in]")?.addEventListener("click", () => changeZoom(1));
+      map.querySelector("[data-map-zoom-out]")?.addEventListener("click", () => changeZoom(-1));
+
+      map.addEventListener("wheel", (event) => {
+        event.preventDefault();
+        changeZoom(event.deltaY < 0 ? 1 : -1);
+      }, { passive: false });
+
+      map.addEventListener("pointerdown", (event) => {
+        state.dragging = true;
+        state.pointerId = event.pointerId;
+        state.lastX = event.clientX;
+        state.lastY = event.clientY;
+        map.setPointerCapture(event.pointerId);
+      });
+
+      map.addEventListener("pointermove", (event) => {
+        if (!state.dragging || state.pointerId !== event.pointerId) return;
+        state.center.x -= event.clientX - state.lastX;
+        state.center.y -= event.clientY - state.lastY;
+        state.lastX = event.clientX;
+        state.lastY = event.clientY;
+        render();
+      });
+
+      map.addEventListener("pointerup", (event) => {
+        state.dragging = false;
+        state.pointerId = null;
+        map.releasePointerCapture(event.pointerId);
+      });
+
+      map.addEventListener("keydown", (event) => {
+        const step = 96;
+        if (event.key === "+" || event.key === "=") changeZoom(1);
+        else if (event.key === "-") changeZoom(-1);
+        else if (event.key === "ArrowLeft") state.center.x -= step;
+        else if (event.key === "ArrowRight") state.center.x += step;
+        else if (event.key === "ArrowUp") state.center.y -= step;
+        else if (event.key === "ArrowDown") state.center.y += step;
+        else return;
+        event.preventDefault();
+        render();
+      });
+
+      new ResizeObserver(render).observe(map);
+      render();
+    });
+  </script>
+</BaseLayout>

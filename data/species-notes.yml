@@ -1,0 +1,17 @@
+# 種ごとの説明文です。和名をキーにして、要約や見られる時期などを書けます。
+# 取り込み（npm run ingest）では自動で書き換わりません。
+# npm run update-species-notes などの補助スクリプトで Wikipedia から下書きを生成できます。
+#
+# 例:
+# ナミアゲハ:
+#   wikipedia_url: https://ja.wikipedia.org/wiki/ナミアゲハ
+#   summary: アゲハチョウ科のチョウ。春から秋にかけて見られる。
+#   season: 4月〜10月ごろ
+#   habitat: 公園、庭先、里山など
+#   features: 黄色地に黒い筋模様の翅を持つ。
+#   behavior: 花の蜜を吸う。
+#   similar_species: キアゲハ
+#   conservation: 採集は控えめに。
+#   status: draft
+#   ai_generated: false
+#   reviewed: false

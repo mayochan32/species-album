@@ -1,0 +1,140 @@
+# 分類辞書（サンプル）です。和名から分類情報を補完するために使います。
+# 写真のファイル名の和名と一致するエントリがあると、slug・学名・分類群・科・タグが自動で付きます。
+# 自分が撮影する生き物に合わせて、自由に追加・編集してください。
+#
+# 各項目:
+#   slug:                  URL と画像ファイル名に使います。半角英数字とハイフンが必須です。
+#   scientific_name:       学名。分からなければ空欄で構いません。
+#   category:              大きな分類（昆虫 / クモ / 鳥類 / 哺乳類 / 植物 / 菌類 など）。
+#                          src/config/categories.mjs の categories と対応させます。
+#   group:                 分類群（チョウ / トンボ / 鳥類 / 植物 など）。
+#                          src/config/categories.mjs の groups と対応させます。
+#   family:                科名。
+#   identification_status: 同定状態。未同定のものには「未同定」と書きます（省略時は同定済み扱い）。
+#   tags:                  付けるタグのリスト。
+#
+# 書き方の例:
+#   昆虫・鳥類は「目」を tags に入れると検索しやすくなります（例: チョウ目、ブッポウソウ目）。
+#   植物は目ではなく科を中心に書きます（例: バラ科）。
+
+# --- 昆虫 ---
+ナミアゲハ:
+  slug: namiageha
+  scientific_name: Papilio xuthus
+  category: 昆虫
+  group: チョウ
+  family: アゲハチョウ科
+  tags:
+    - チョウ目
+    - チョウ
+    - アゲハチョウ科
+
+シオカラトンボ:
+  slug: shiokaratonbo
+  scientific_name: Orthetrum albistylum
+  category: 昆虫
+  group: トンボ
+  family: トンボ科
+  tags:
+    - トンボ目
+    - トンボ
+    - トンボ科
+
+# --- クモ ---
+ハナグモ:
+  slug: hanagumo
+  scientific_name: Ebrechtella tricuspidata
+  category: クモ
+  group: クモ
+  family: カニグモ科
+  tags:
+    - クモ
+    - カニグモ科
+
+# --- 鳥類 ---
+カワセミ:
+  slug: kawasemi
+  scientific_name: Alcedo atthis
+  category: 鳥類
+  group: 鳥類
+  family: カワセミ科
+  tags:
+    - ブッポウソウ目
+    - 鳥類
+    - カワセミ科
+
+スズメ:
+  slug: suzume
+  scientific_name: Passer montanus
+  category: 鳥類
+  group: 鳥類
+  family: スズメ科
+  tags:
+    - スズメ目
+    - 鳥類
+    - スズメ科
+
+# --- 哺乳類 ---
+タヌキ:
+  slug: tanuki
+  scientific_name: Nyctereutes viverrinus
+  category: 哺乳類
+  group: 哺乳類
+  family: イヌ科
+  tags:
+    - 食肉目
+    - 哺乳類
+    - イヌ科
+
+ニホンリス:
+  slug: nihonrisu
+  scientific_name: Sciurus lis
+  category: 哺乳類
+  group: 哺乳類
+  family: リス科
+  tags:
+    - 齧歯目
+    - 哺乳類
+    - リス科
+
+# --- 植物 ---
+ソメイヨシノ:
+  slug: someiyoshino
+  scientific_name: Cerasus × yedoensis
+  category: 植物
+  group: 植物
+  family: バラ科
+  tags:
+    - 植物
+    - バラ科
+
+ドクダミ:
+  slug: dokudami
+  scientific_name: Houttuynia cordata
+  category: 植物
+  group: 植物
+  family: ドクダミ科
+  tags:
+    - 植物
+    - ドクダミ科
+
+# --- 菌類 ---
+ベニテングタケ:
+  slug: benitengutake
+  scientific_name: Amanita muscaria
+  category: 菌類
+  group: 菌類
+  family: テングタケ科
+  tags:
+    - 菌類
+    - テングタケ科
+
+シイタケ:
+  slug: shiitake
+  scientific_name: Lentinula edodes
+  category: 菌類
+  group: 菌類
+  family: ツキヨタケ科
+  tags:
+    - 菌類
+    - ツキヨタケ科

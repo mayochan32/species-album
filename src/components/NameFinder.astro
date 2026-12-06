@@ -1,0 +1,58 @@
+---
+const { observations } = Astro.props;
+
+const species = [...new Map(observations.map((item) => [
+  item.japaneseName,
+  {
+    name: item.japaneseName,
+    scientificName: item.scientificName,
+    count: observations.filter((entry) => entry.japaneseName === item.japaneseName).length
+  }
+])).values()].sort((a, b) => a.name.localeCompare(b.name, "ja"));
+---
+<div class="name-finder">
+  <label class="name-search">
+    <span>検索</span>
+    <input type="search" placeholder="例: アゲハ" data-name-search />
+  </label>
+  <p class="list-empty" data-name-empty hidden>該当する名前がありません。</p>
+  <div class="pill-list name-results">
+    {species.map((item) => (
+      <a
+        href={`/tags/${encodeURIComponent(item.name)}/`}
+        data-name-item
+        data-search-name={[item.name, item.scientificName].filter(Boolean).join(" ")}
+      >
+        {item.name}
+        <small>{item.count}</small>
+      </a>
+    ))}
+  </div>
+</div>
+
+<script>
+  for (const finder of document.querySelectorAll(".name-finder")) {
+    const input = finder.querySelector("[data-name-search]");
+    const items = [...finder.querySelectorAll("[data-name-item]")];
+    const empty = finder.querySelector("[data-name-empty]");
+    if (!input) continue;
+
+    input.addEventListener("input", () => {
+      const query = normalizeSearchText(input.value);
+      let visibleCount = 0;
+
+      for (const item of items) {
+        const name = normalizeSearchText(item.dataset.searchName ?? "");
+        const visible = query === "" || name.includes(query);
+        item.hidden = !visible;
+        if (visible) visibleCount += 1;
+      }
+
+      if (empty) empty.hidden = visibleCount > 0;
+    });
+  }
+
+  function normalizeSearchText(value) {
+    return String(value ?? "").normalize("NFKC").toLowerCase().trim();
+  }
+</script>

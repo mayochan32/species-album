@@ -1,0 +1,3 @@
+# npm run ingest が自動追加した未確認の生き物がここに入ります。
+# category, group, family, scientific_name, tags を確認して、確定したら data/taxa.yml に移してください。
+# 初期状態では空です。

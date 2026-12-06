@@ -1,0 +1,16 @@
+---
+const { currentPageSize, pageSizeOptions, basePathFor, label = "表示枚数" } = Astro.props;
+---
+<nav class="page-size-switcher" aria-label={label}>
+  <span>{label}</span>
+  <div>
+    {pageSizeOptions.map((pageSize) => (
+      <a
+        href={basePathFor(pageSize)}
+        aria-current={pageSize === currentPageSize ? "page" : undefined}
+      >
+        {pageSize}枚
+      </a>
+    ))}
+  </div>
+</nav>

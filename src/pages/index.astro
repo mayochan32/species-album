@@ -1,0 +1,136 @@
+---
+import { site } from "../config/site.mjs";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import NameFinder from "../components/NameFinder.astro";
+import ObservationGrid from "../components/ObservationGrid.astro";
+import {
+  allMonthNumbers,
+  allMonths,
+  allFeaturedObservations,
+  allObservations,
+  allSeasons,
+  formatMonth,
+  formatMonthNumber,
+  groupSections,
+  observationsByGroup,
+  observationsByMonth,
+  observationsByMonthNumber,
+  observationsBySeason,
+  recentObservations
+} from "../lib/observations";
+
+const speciesCount = new Set(allObservations.map((item) => item.japaneseName)).size;
+---
+<BaseLayout>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">{site.englishName}</p>
+      <h1>{site.name}</h1>
+      <p>{site.description}</p>
+    </div>
+    <div class="hero-panel" aria-label="記録数">
+      <div>
+        <span>{speciesCount}</span>
+        <small>掲載中の種</small>
+      </div>
+      <div>
+        <span>{allObservations.length}</span>
+        <small>観察記録</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <h2>最近の観察</h2>
+      <a href="/observations/">すべて見る</a>
+    </div>
+    <ObservationGrid observations={recentObservations} />
+  </section>
+
+  <section class="section" id="recommended">
+    <div class="section-heading">
+      <h2>おすすめ</h2>
+      <a href="/featured/">すべて見る</a>
+    </div>
+    {allFeaturedObservations.length > 0 ? (
+      <ObservationGrid
+        observations={allFeaturedObservations}
+        linkSearch="?view=featured"
+        randomize={true}
+        randomLimit={recentObservations.length}
+      />
+    ) : (
+      <p class="muted-note">おすすめ写真を設定すると、ここに表示されます。</p>
+    )}
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <h2>分類から探す</h2>
+      <a href="/groups/">分類一覧</a>
+    </div>
+    <div class="finder-groups">
+      {groupSections.map((section) => (
+        <div>
+          <h3>{section.label}</h3>
+          <div class="pill-list">
+            {section.groups.map((group) => (
+              <a href={`/groups/${encodeURIComponent(group)}/`}>
+                <span>{group}</span>
+                <small>{observationsByGroup(group).length}</small>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+      {groupSections.length === 0 ? (
+        <div>
+          <h3>分類</h3>
+          <div class="pill-list">
+            <span>写真を追加すると分類が表示されます。</span>
+          </div>
+        </div>
+      ) : null}
+      <div>
+        <h3>季節・月</h3>
+        <div class="pill-list">
+          {allSeasons.length > 0 ? allSeasons.map((season) => (
+            <a href={`/seasons/${encodeURIComponent(season)}/`}>
+              <span>{season}</span>
+              <small>{observationsBySeason(season).length}</small>
+            </a>
+          )) : null}
+          {allMonthNumbers.length > 0 ? allMonthNumbers.map((month) => (
+            <a href={`/month-of-year/${month}/`}>
+              <span>{formatMonthNumber(month)}</span>
+              <small>{observationsByMonthNumber(month).length}</small>
+            </a>
+          )) : null}
+          {allSeasons.length === 0 && allMonthNumbers.length === 0 ? (
+            <span>写真の追加後に季節と月が表示されます。</span>
+          ) : null}
+        </div>
+      </div>
+      <div>
+        <h3>年月</h3>
+        <div class="pill-list">
+          {allMonths.length > 0 ? allMonths.map((month) => (
+            <a href={`/months/${month}/`}>
+              <span>{formatMonth(month)}</span>
+              <small>{observationsByMonth(month).length}</small>
+            </a>
+          )) : <span>写真の追加後に年月が表示されます。</span>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <h2>名前から探す</h2>
+      <a href="/tags/">タグ一覧</a>
+    </div>
+    <NameFinder observations={allObservations} />
+  </section>
+</BaseLayout>

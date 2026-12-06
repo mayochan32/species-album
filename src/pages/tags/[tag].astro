@@ -1,0 +1,104 @@
+---
+import { site, areaLabel, areaTag } from "../../config/site.mjs";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageSizeNav from "../../components/PageSizeNav.astro";
+import PaginatedObservationList from "../../components/PaginatedObservationList.astro";
+import { allTags, formatMonthNumber, monthNumberForDate, observationsByTag } from "../../lib/observations";
+import { speciesNoteFor, speciesNotes } from "../../lib/species-notes";
+import { DEFAULT_TAG_PAGE_SIZE, TAG_PAGE_SIZE_OPTIONS, tagBasePathFor } from "../../lib/pagination";
+
+export function getStaticPaths() {
+  const tags = [...new Set([...allTags, ...Object.keys(speciesNotes)])]
+    .sort((a, b) => a.localeCompare(b, "ja"));
+  return tags.map((tag) => ({
+    params: { tag },
+    props: { tag, observations: observationsByTag(tag) }
+  }));
+}
+
+const { tag, observations } = Astro.props;
+const speciesNote = speciesNoteFor(tag);
+const isSpeciesTag = observations.some((observation) => observation.japaneseName === tag) || Boolean(speciesNote);
+const months = Array.from({ length: 12 }, (_, index) => index + 1);
+const observationCountsByMonth = new Map();
+for (const observation of observations) {
+  const month = monthNumberForDate(observation.date);
+  observationCountsByMonth.set(month, (observationCountsByMonth.get(month) ?? 0) + 1);
+}
+const speciesNoteItems = isSpeciesTag ? [
+  ["概要", speciesNote?.summary],
+  ["見られる時期", speciesNote?.season],
+  ["見られる環境", speciesNote?.habitat],
+  ["特徴", speciesNote?.features],
+  ["生態・行動", speciesNote?.behavior],
+  ["似た生き物", speciesNote?.similar_species],
+  ["保全・外来種など", speciesNote?.conservation]
+] : [];
+const tagPageSizeBasePathFor = (pageSize) => tagBasePathFor(tag, pageSize);
+---
+<BaseLayout title={`${tag} | ${site.shortName}`}>
+  <section class="page-title tag-page-title">
+    <p class="eyebrow">Tag</p>
+    <h1>{tag}</h1>
+    <p>{observations.length}件の観察記録があります。</p>
+    <div class="month-presence" aria-label="観察できた月">
+      <span class="month-presence-label">観察月</span>
+      <div class="month-presence-list">
+        {months.map((month) => {
+          const count = observationCountsByMonth.get(month) ?? 0;
+          return count > 0 ? (
+            <a
+              class="month-presence-item active"
+              href={`/month-of-year/${month}/`}
+              title={`${formatMonthNumber(month)}: ${count}件`}
+              aria-label={`${formatMonthNumber(month)}に${count}件の観察記録。月別一覧へ移動`}
+            >
+              {formatMonthNumber(month)}
+            </a>
+          ) : (
+            <span
+              class="month-presence-item"
+              title={`${formatMonthNumber(month)}: 記録なし`}
+              aria-label={`${formatMonthNumber(month)}は観察記録なし`}
+            >
+              {formatMonthNumber(month)}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+  {isSpeciesTag && (
+    <section class="species-note">
+      <div class="species-note-heading">
+        <p class="eyebrow">Species Note</p>
+        <h2>{tag}について</h2>
+        {speciesNote?.wikipedia_url ? (
+          <a class="species-note-wikipedia" href={speciesNote.wikipedia_url} target="_blank" rel="noreferrer">
+            Wikipediaで見る
+          </a>
+        ) : (
+          <span class="species-note-wikipedia disabled" aria-disabled="true">
+            Wikipediaなし
+          </span>
+        )}
+      </div>
+      <div class="species-note-grid">
+        {speciesNoteItems.map(([label, value]) => (
+          <section class="species-note-card">
+            <h3>{label}</h3>
+            <p>{value || "ー"}</p>
+          </section>
+        ))}
+      </div>
+      <p class="species-note-caution">この説明文はAIで生成しています。誤りが含まれる場合がありますので、参考情報としてご覧ください。</p>
+    </section>
+  )}
+  <PageSizeNav
+    currentPageSize={DEFAULT_TAG_PAGE_SIZE}
+    pageSizeOptions={TAG_PAGE_SIZE_OPTIONS}
+    basePathFor={tagPageSizeBasePathFor}
+    label="表示枚数"
+  />
+  <PaginatedObservationList observations={observations} basePath={tagBasePathFor(tag, DEFAULT_TAG_PAGE_SIZE)} pageSize={DEFAULT_TAG_PAGE_SIZE} sortable />
+</BaseLayout>

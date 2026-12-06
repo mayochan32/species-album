@@ -1,0 +1,24 @@
+---
+import { site, areaLabel, areaTag } from "../../config/site.mjs";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  allMonthNumbers,
+  formatMonthNumber,
+  observationsByMonthNumber
+} from "../../lib/observations";
+---
+<BaseLayout title={`月 | ${site.shortName}`}>
+  <section class="page-title">
+    <p class="eyebrow">Month Of Year</p>
+    <h1>月</h1>
+    <p>年に拘らず、同じ月に観察できた生き物を探せます。</p>
+  </section>
+  <div class="list-panel">
+    {allMonthNumbers.length > 0 ? allMonthNumbers.map((month) => (
+      <a href={`/month-of-year/${month}/`}>
+        <span>{formatMonthNumber(month)}</span>
+        <small>{observationsByMonthNumber(month).length}件</small>
+      </a>
+    )) : <p>まだ月別の記録はありません。</p>}
+  </div>
+</BaseLayout>

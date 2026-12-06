@@ -1,0 +1,32 @@
+{
+  "name": "species-album",
+  "version": "0.1.0",
+  "private": false,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "admin": "node scripts/admin-server.mjs",
+    "ingest": "node scripts/normalize-filenames.mjs --apply && node scripts/ingest.mjs",
+    "ingest:raw": "node scripts/ingest.mjs",
+    "check-names": "node scripts/check-name-variants.mjs",
+    "apply-name-fixes": "node scripts/apply-name-fixes.mjs",
+    "update-wikipedia-links": "node scripts/update-wikipedia-links.mjs",
+    "update-species-notes": "node scripts/enrich-species-notes.mjs && node scripts/fill-species-notes-from-wikipedia.mjs",
+    "fill-species-notes": "node scripts/fill-species-notes-from-wikipedia.mjs",
+    "backfill-species-notes": "node scripts/backfill-species-notes.mjs",
+    "enrich-species-notes": "node scripts/enrich-species-notes.mjs",
+    "enrich-taxa": "node scripts/enrich-taxa.mjs",
+    "normalize": "node scripts/normalize-filenames.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.3.1",
+    "astro": "^5.8.0",
+    "exifr": "^7.1.3",
+    "sharp": "^0.34.1",
+    "yaml": "^2.7.1"
+  },
+  "devDependencies": {}
+}

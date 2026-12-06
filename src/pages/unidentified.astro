@@ -1,0 +1,21 @@
+---
+import { site, areaLabel, areaTag } from "../config/site.mjs";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PaginatedObservationList from "../components/PaginatedObservationList.astro";
+import { unidentifiedObservations } from "../lib/observations";
+---
+<BaseLayout title={`未同定 | ${site.shortName}`} description="種の同定が終わっていない観察記録の一覧です。">
+  <section class="page-title">
+    <p class="eyebrow">Unidentified</p>
+    <h1>未同定</h1>
+    <p>種の同定が終わっていない写真をまとめています。あとから確認するための作業リストとして使えます。</p>
+    <p>{unidentifiedObservations.length}件の観察記録があります。</p>
+  </section>
+  <PaginatedObservationList
+    observations={unidentifiedObservations}
+    basePath="/unidentified/"
+    sortable
+    emptyTitle="未同定の写真はありません。"
+    emptyDescription="現在、確認待ちの写真はありません。ファイル名や管理ページで未同定にした写真がある場合は、ここに表示されます。"
+  />
+</BaseLayout>

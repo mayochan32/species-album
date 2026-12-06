@@ -1,0 +1,21 @@
+---
+const { info, position = "bottom" } = Astro.props;
+---
+{info && info.totalPages > 1 && (
+  <nav class={`pagination pagination-${position}`} aria-label="ページ送り">
+    <p>{info.firstItem}-{info.lastItem}件目 / 全{info.totalItems}件</p>
+    <div>
+      {info.previousUrl ? (
+        <a href={info.previousUrl}>← 前へ</a>
+      ) : (
+        <span aria-disabled="true">← 前へ</span>
+      )}
+      <strong>{info.page} / {info.totalPages}</strong>
+      {info.nextUrl ? (
+        <a href={info.nextUrl}>次へ →</a>
+      ) : (
+        <span aria-disabled="true">次へ →</span>
+      )}
+    </div>
+  </nav>
+)}

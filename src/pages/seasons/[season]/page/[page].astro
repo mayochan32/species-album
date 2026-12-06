@@ -1,0 +1,27 @@
+---
+import { site, areaLabel, areaTag } from "../../../../config/site.mjs";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import PaginatedObservationList from "../../../../components/PaginatedObservationList.astro";
+import { allSeasons, observationsBySeason } from "../../../../lib/observations";
+import { pageCountFor } from "../../../../lib/pagination";
+
+export function getStaticPaths() {
+  return allSeasons.flatMap((season) => {
+    const observations = observationsBySeason(season);
+    return Array.from({ length: Math.max(0, pageCountFor(observations) - 1) }, (_, index) => {
+      const page = index + 2;
+      return { params: { season, page: String(page) }, props: { season, page, observations } };
+    });
+  });
+}
+
+const { season, page, observations } = Astro.props;
+---
+<BaseLayout title={`${season} ${page}ページ目 | ${site.shortName}`}>
+  <section class="page-title">
+    <p class="eyebrow">Season</p>
+    <h1>{season}</h1>
+    <p>{observations.length}件の観察記録があります。</p>
+  </section>
+  <PaginatedObservationList observations={observations} basePath={`/seasons/${encodeURIComponent(season)}/`} page={page} sortable />
+</BaseLayout>

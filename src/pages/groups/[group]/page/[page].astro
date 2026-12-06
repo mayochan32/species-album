@@ -1,0 +1,27 @@
+---
+import { site, areaLabel, areaTag } from "../../../../config/site.mjs";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import PaginatedObservationList from "../../../../components/PaginatedObservationList.astro";
+import { allGroups, observationsByGroup } from "../../../../lib/observations";
+import { pageCountFor } from "../../../../lib/pagination";
+
+export function getStaticPaths() {
+  return allGroups.flatMap((group) => {
+    const observations = observationsByGroup(group);
+    return Array.from({ length: Math.max(0, pageCountFor(observations) - 1) }, (_, index) => {
+      const page = index + 2;
+      return { params: { group, page: String(page) }, props: { group, page, observations } };
+    });
+  });
+}
+
+const { group, page, observations } = Astro.props;
+---
+<BaseLayout title={`${group} ${page}ページ目 | ${site.shortName}`}>
+  <section class="page-title">
+    <p class="eyebrow">Group</p>
+    <h1>{group}</h1>
+    <p>{observations.length}件の観察記録があります。</p>
+  </section>
+  <PaginatedObservationList observations={observations} basePath={`/groups/${encodeURIComponent(group)}/`} page={page} sortable />
+</BaseLayout>

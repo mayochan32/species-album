@@ -1,0 +1,138 @@
+---
+import { site, areaLabel, areaTag } from "../../config/site.mjs";
+import { categories, otherCategory } from "../../config/categories.mjs";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { customTagNames } from "../../lib/custom-tags";
+import { allTags, categoryLabelForCategory, observationsByTag } from "../../lib/observations";
+
+// セクション分けは src/config/categories.mjs の大分類定義から生成する。
+const UNIDENTIFIED_SECTION = "未同定";
+const ATTRIBUTE_SECTION = "属性タグ";
+
+const sectionOrder = [
+  ...categories.map((category) => category.label),
+  otherCategory.label,
+  UNIDENTIFIED_SECTION,
+  ATTRIBUTE_SECTION
+];
+
+const sectionAliases = new Map();
+for (const category of categories) {
+  for (const name of category.categories) {
+    sectionAliases.set(name, category.label);
+  }
+  for (const group of category.groups) {
+    sectionAliases.set(group, category.label);
+  }
+}
+sectionAliases.set("鳥", categoryLabelForCategory("鳥類"));
+sectionAliases.set("未分類", UNIDENTIFIED_SECTION);
+sectionAliases.set("未同定", UNIDENTIFIED_SECTION);
+sectionAliases.set(areaTag, ATTRIBUTE_SECTION);
+
+const sectionLeadTags = new Map();
+for (const category of categories) {
+  sectionLeadTags.set(category.label, [...category.categories, ...category.groups]);
+}
+sectionLeadTags.set(UNIDENTIFIED_SECTION, ["未同定"]);
+sectionLeadTags.set(ATTRIBUTE_SECTION, [areaTag, ...customTagNames]);
+
+for (const tag of customTagNames) {
+  sectionAliases.set(tag, ATTRIBUTE_SECTION);
+}
+
+const tagSections = sectionOrder
+  .map((section) => ({
+    section,
+    tags: allTags
+      .map((tag) => {
+        const observations = observationsByTag(tag);
+        return {
+          tag,
+          count: observations.length,
+          section: sectionForTag(tag, observations)
+        };
+      })
+      .filter((item) => item.section === section)
+      .sort((a, b) => compareTagsInSection(section, a.tag, b.tag))
+  }))
+  .filter((item) => item.tags.length > 0);
+
+function compareTagsInSection(section, a, b) {
+  const leadTags = sectionLeadTags.get(section) ?? [];
+  const aIndex = leadTags.indexOf(a);
+  const bIndex = leadTags.indexOf(b);
+  if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+  if (aIndex !== -1) return -1;
+  if (bIndex !== -1) return 1;
+  return a.localeCompare(b, "ja");
+}
+
+function sectionForTag(tag, observations) {
+  const alias = sectionAliases.get(tag);
+  if (alias) return alias;
+
+  const counts = new Map();
+  for (const observation of observations) {
+    const section = sectionForCategory(observation.category);
+    counts.set(section, (counts.get(section) ?? 0) + 1);
+  }
+
+  const best = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || sectionOrder.indexOf(a[0]) - sectionOrder.indexOf(b[0]))
+    .at(0);
+
+  return best?.[0] ?? otherCategory.label;
+}
+
+function sectionForCategory(category) {
+  if (category === "未分類" || category === "未同定") return UNIDENTIFIED_SECTION;
+  if (category === "鳥") return categoryLabelForCategory("鳥類");
+  return categoryLabelForCategory(category);
+}
+---
+<BaseLayout title={`タグ | ${site.shortName}`}>
+  <section class="page-title">
+    <p class="eyebrow">Tags</p>
+    <h1>タグ</h1>
+    <p>種名、分類、行動メモから記録を探せます。</p>
+  </section>
+  <p class="list-empty tag-empty" data-tag-empty hidden>該当するタグがありません。</p>
+  <div class="tag-sections" data-tag-list>
+    {tagSections.length > 0 ? tagSections.map(({ section, tags }) => (
+      <section class="tag-section" data-tag-section>
+        <h2>{section}<small>{tags.length}</small></h2>
+        <div class="tag-cloud">
+          {tags.map(({ tag, count }) => (
+            <a href={`/tags/${encodeURIComponent(tag)}/`} data-tag-item data-search-name={tag}>{tag}<small>{count}</small></a>
+          ))}
+        </div>
+      </section>
+    )) : <p>まだタグはありません。</p>}
+  </div>
+  <script>
+    const tagQuery = new URLSearchParams(window.location.search).get("q") ?? "";
+    const normalizedTagQuery = normalizeSearchText(tagQuery);
+    if (normalizedTagQuery) {
+      const items = [...document.querySelectorAll("[data-tag-item]")];
+      let visibleCount = 0;
+      for (const item of items) {
+        const name = normalizeSearchText(item.dataset.searchName ?? "");
+        const visible = name.includes(normalizedTagQuery);
+        item.hidden = !visible;
+        if (visible) visibleCount += 1;
+      }
+      for (const section of document.querySelectorAll("[data-tag-section]")) {
+        const visibleItems = [...section.querySelectorAll("[data-tag-item]")]
+          .filter((item) => !item.hidden);
+        section.hidden = visibleItems.length === 0;
+      }
+      const empty = document.querySelector("[data-tag-empty]");
+      if (empty) empty.hidden = visibleCount > 0;
+    }
+
+    function normalizeSearchText(value) {
+      return String(value ?? "").normalize("NFKC").toLowerCase().trim();
+    }
+  </script>
+</BaseLayout>

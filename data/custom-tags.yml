@@ -1,0 +1,25 @@
+groups:
+  - id: life-stage
+    label: 成長段階
+    tags:
+      - 卵
+      - 幼虫
+      - 蛹
+      - 成虫
+  - id: body-part
+    label: 注目部位
+    tags:
+      - 目
+      - 頭
+      - 羽
+      - 脚
+      - 触角
+      - 口器
+  - id: behavior
+    label: 行動
+    tags:
+      - 捕食
+      - 交尾
+      - 産卵
+      - 吸蜜
+      - 脱皮

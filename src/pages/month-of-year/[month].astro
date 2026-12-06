@@ -1,0 +1,27 @@
+---
+import { site, areaLabel, areaTag } from "../../config/site.mjs";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PaginatedObservationList from "../../components/PaginatedObservationList.astro";
+import {
+  allMonthNumbers,
+  formatMonthNumber,
+  observationsByMonthNumber
+} from "../../lib/observations";
+
+export function getStaticPaths() {
+  return allMonthNumbers.map((month) => ({
+    params: { month: String(month) },
+    props: { month, observations: observationsByMonthNumber(month) }
+  }));
+}
+
+const { month, observations } = Astro.props;
+---
+<BaseLayout title={`${formatMonthNumber(month)} | ${site.shortName}`}>
+  <section class="page-title">
+    <p class="eyebrow">Month Of Year</p>
+    <h1>{formatMonthNumber(month)}</h1>
+    <p>年に拘らず、{formatMonthNumber(month)}に観察できた生き物です。{observations.length}件の観察記録があります。</p>
+  </section>
+  <PaginatedObservationList observations={observations} basePath={`/month-of-year/${month}/`} sortable />
+</BaseLayout>

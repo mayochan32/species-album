@@ -1,0 +1,33 @@
+---
+import ObservationGrid from "./ObservationGrid.astro";
+import Pagination from "./Pagination.astro";
+import { OBSERVATION_PAGE_SIZE, pageItems, paginationInfo } from "../lib/pagination";
+
+const {
+  observations,
+  basePath,
+  page = 1,
+  pageSize = OBSERVATION_PAGE_SIZE,
+  linkSearch = "",
+  sortable = false,
+  searchable,
+  emptyTitle,
+  emptyDescription
+} = Astro.props;
+
+const items = pageItems(observations, page, pageSize);
+const info = paginationInfo(observations, page, basePath, pageSize);
+const isLargeList = observations.length > pageSize;
+---
+<div class="paginated-observation-list">
+  <Pagination info={info} position="top" />
+  <ObservationGrid
+    observations={items}
+    linkSearch={linkSearch}
+    sortable={sortable && !isLargeList}
+    searchable={searchable ?? (sortable && !isLargeList)}
+    emptyTitle={emptyTitle}
+    emptyDescription={emptyDescription}
+  />
+  <Pagination info={info} position="bottom" />
+</div>

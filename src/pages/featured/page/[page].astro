@@ -1,0 +1,38 @@
+---
+import { site, areaLabel, areaTag } from "../../../config/site.mjs";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PageSizeNav from "../../../components/PageSizeNav.astro";
+import PaginatedObservationList from "../../../components/PaginatedObservationList.astro";
+import { allFeaturedObservations } from "../../../lib/observations";
+import { DEFAULT_FEATURED_PAGE_SIZE, FEATURED_PAGE_SIZE_OPTIONS, featuredBasePathFor, pageCountFor } from "../../../lib/pagination";
+
+export function getStaticPaths() {
+  return Array.from({ length: Math.max(0, pageCountFor(allFeaturedObservations) - 1) }, (_, index) => {
+    const page = index + 2;
+    return { params: { page: String(page) }, props: { page } };
+  });
+}
+
+const { page } = Astro.props;
+---
+<BaseLayout title={`おすすめ ${page}ページ目 | ${site.shortName}`} description={`${areaLabel}で観察した生き物の写真から、特におすすめの写真をまとめた一覧です。`}>
+  <section class="page-title">
+    <p class="eyebrow">Featured</p>
+    <h1>おすすめ</h1>
+    <p>特に綺麗に撮れた写真や、じっくり見てほしい観察記録をまとめています。</p>
+  </section>
+  <PageSizeNav
+    currentPageSize={DEFAULT_FEATURED_PAGE_SIZE}
+    pageSizeOptions={FEATURED_PAGE_SIZE_OPTIONS}
+    basePathFor={featuredBasePathFor}
+    label="表示枚数"
+  />
+  <PaginatedObservationList
+    observations={allFeaturedObservations}
+    basePath="/featured/"
+    page={page}
+    pageSize={DEFAULT_FEATURED_PAGE_SIZE}
+    linkSearch="?view=featured"
+    sortable
+  />
+</BaseLayout>

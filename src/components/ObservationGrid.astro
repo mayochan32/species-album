@@ -1,0 +1,180 @@
+---
+import { formatDate } from "../lib/observations";
+
+const {
+  observations,
+  linkSearch = "",
+  sortable = false,
+  searchable = sortable,
+  randomize = false,
+  randomLimit = observations.length,
+  emptyTitle = "写真を追加すると、ここに観察記録が並びます。",
+  emptyDescription = `<code>selected/</code> に <code>YYYYMMDD_和名_連番_任意メモ.jpg</code> の形式で写真を入れて、<code>npm run ingest</code> を実行してください。`
+} = Astro.props;
+const showSort = sortable && observations.length > 1;
+const showSearch = searchable && observations.length > 1;
+const showRandomize = randomize && observations.length > 1;
+const randomDisplayLimit = Math.max(1, Number(randomLimit) || observations.length);
+---
+{observations.length > 0 ? (
+  <div
+    class="observation-list"
+    data-sortable={showSort ? "true" : undefined}
+    data-searchable={showSearch ? "true" : undefined}
+    data-randomize={showRandomize ? "true" : undefined}
+    data-random-limit={showRandomize ? randomDisplayLimit : undefined}
+  >
+    {(showSearch || showSort) && (
+      <div class="list-toolbar">
+        {showSearch && (
+          <label class="list-search">
+            <span>検索</span>
+            <input type="search" placeholder="例: アゲハ" data-search-input />
+          </label>
+        )}
+        {showSort && (
+          <div class="sort-toolbar" aria-label="並び替え">
+            <span>並び替え</span>
+            <div class="sort-buttons">
+              <button type="button" data-sort="date-desc" aria-pressed="true">新しい順</button>
+              <button type="button" data-sort="date-asc" aria-pressed="false">古い順</button>
+              <button type="button" data-sort="name-asc" aria-pressed="false">名前順</button>
+            </div>
+          </div>
+        )}
+      </div>
+    )}
+    {showSearch && <p class="list-empty" data-search-empty hidden>該当する写真がありません。</p>}
+    <div class="observation-grid">
+      {observations.map((item, index) => (
+        <a
+          class="observation-card"
+          href={`/observations/${item.slug}/${linkSearch}`}
+          data-date={item.date}
+          data-title={item.title}
+          data-search-name={[item.title, item.japaneseName, item.scientificName].filter(Boolean).join(" ")}
+          data-sequence={item.sequence}
+          data-index={index}
+          hidden={showRandomize && index >= randomDisplayLimit ? true : undefined}
+        >
+          <img src={item.image.thumb} alt={`${item.title}の写真`} loading="lazy" />
+          <span class="card-body">
+            <span class="card-title">{item.title}</span>
+            <span class="card-meta">{formatDate(item.date)} / {item.area}</span>
+            {item.memo && <span class="card-note">{item.memo}</span>}
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+) : (
+  <section class="empty-state">
+    <div class="empty-visual" aria-hidden="true"></div>
+    <h2>{emptyTitle}</h2>
+    <p set:html={emptyDescription} />
+  </section>
+)}
+
+{(showSearch || showSort || showRandomize) && (
+  <script>
+    const collator = new Intl.Collator("ja-JP", { numeric: true, sensitivity: "base" });
+
+    for (const list of document.querySelectorAll(".observation-list")) {
+      const grid = list.querySelector(".observation-grid");
+      if (!grid) continue;
+
+      if (list.dataset.randomize === "true") {
+        randomizeCards(grid, Number(list.dataset.randomLimit ?? 0));
+      }
+
+      const searchInput = list.querySelector("[data-search-input]");
+      if (searchInput) {
+        searchInput.addEventListener("input", () => {
+          filterCards(list, grid, searchInput.value);
+        });
+      }
+
+      const buttons = list.querySelectorAll("[data-sort]");
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          const sortMode = button.getAttribute("data-sort");
+          for (const item of buttons) {
+            item.setAttribute("aria-pressed", String(item === button));
+          }
+          sortCards(grid, sortMode);
+        });
+      }
+    }
+
+    function filterCards(list, grid, query) {
+      const normalizedQuery = normalizeSearchText(query);
+      let visibleCount = 0;
+
+      for (const card of grid.querySelectorAll(".observation-card")) {
+        const name = normalizeSearchText(card.dataset.searchName ?? "");
+        const visible = normalizedQuery === "" || name.includes(normalizedQuery);
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+      }
+
+      const empty = list.querySelector("[data-search-empty]");
+      if (empty) empty.hidden = visibleCount > 0;
+    }
+
+    function sortCards(grid, sortMode) {
+      const cards = [...grid.querySelectorAll(".observation-card")];
+      cards.sort((a, b) => compareCards(a, b, sortMode));
+      for (const card of cards) {
+        grid.append(card);
+      }
+    }
+
+    function randomizeCards(grid, limit) {
+      const cards = [...grid.querySelectorAll(".observation-card")];
+      for (let index = cards.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [cards[index], cards[randomIndex]] = [cards[randomIndex], cards[index]];
+      }
+
+      const visibleLimit = limit > 0 ? limit : cards.length;
+      cards.forEach((card, index) => {
+        card.hidden = index >= visibleLimit;
+        grid.append(card);
+      });
+    }
+
+    function compareCards(a, b, sortMode) {
+      const dateA = a.dataset.date ?? "";
+      const dateB = b.dataset.date ?? "";
+      const titleA = a.dataset.title ?? "";
+      const titleB = b.dataset.title ?? "";
+      const sequenceA = Number(a.dataset.sequence ?? 0);
+      const sequenceB = Number(b.dataset.sequence ?? 0);
+      const indexA = Number(a.dataset.index ?? 0);
+      const indexB = Number(b.dataset.index ?? 0);
+
+      if (sortMode === "date-asc") {
+        return dateA.localeCompare(dateB) ||
+          collator.compare(titleA, titleB) ||
+          sequenceA - sequenceB ||
+          indexA - indexB;
+      }
+
+      if (sortMode === "name-asc") {
+        return collator.compare(titleA, titleB) ||
+          dateB.localeCompare(dateA) ||
+          sequenceA - sequenceB ||
+          indexA - indexB;
+      }
+
+      return dateB.localeCompare(dateA) ||
+        collator.compare(titleA, titleB) ||
+        sequenceA - sequenceB ||
+        indexA - indexB;
+    }
+
+    function normalizeSearchText(value) {
+      return String(value ?? "").normalize("NFKC").toLowerCase().trim();
+    }
+  </script>
+)}

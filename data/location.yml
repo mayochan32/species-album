@@ -1,0 +1,32 @@
+# 観察地の公開用設定です（サンプル値です。自分の観察地に差し替えてください）。
+#
+# default は、写真に GPS が無い場合などの既定の観察地です。
+# 通常は src/config/site.mjs の defaultLocation と同じ値を書きます
+# （このファイルに default が無い場合は site.mjs の値が使われます）。
+#
+# gps_places は、写真の GPS が範囲（bounds）内だった場合に使う観察地です。
+# 写真に GPS が入っている場合も、詳しい座標は公開せず、
+# 該当する市区町村の中心付近を表示します。
+
+default:
+  country_code: JP
+  country: 日本
+  region: 東京都
+  municipality: 千代田区
+  latitude: 35.6812
+  longitude: 139.7671
+  zoom: 7
+
+gps_places:
+  - country_code: JP
+    country: 日本
+    region: 東京都
+    municipality: 千代田区
+    latitude: 35.6812
+    longitude: 139.7671
+    zoom: 7
+    bounds:
+      north: 35.70
+      south: 35.66
+      east: 139.79
+      west: 139.74

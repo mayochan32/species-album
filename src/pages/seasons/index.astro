@@ -1,0 +1,20 @@
+---
+import { site, areaLabel, areaTag } from "../../config/site.mjs";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { allSeasons, observationsBySeason } from "../../lib/observations";
+---
+<BaseLayout title={`季節 | ${site.shortName}`}>
+  <section class="page-title">
+    <p class="eyebrow">Seasons</p>
+    <h1>季節</h1>
+    <p>撮影日から春・夏・秋・冬に分けて探せます。</p>
+  </section>
+  <div class="list-panel">
+    {allSeasons.length > 0 ? allSeasons.map((season) => (
+      <a href={`/seasons/${encodeURIComponent(season)}/`}>
+        <span>{season}</span>
+        <small>{observationsBySeason(season).length}件</small>
+      </a>
+    )) : <p>まだ季節別の記録はありません。</p>}
+  </div>
+</BaseLayout>

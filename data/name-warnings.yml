@@ -1,0 +1,8 @@
+generated_at: 2026-05-31T22:56:58.689Z
+instructions:
+  - 似た種名の候補です。勝手にリネームはしません。
+  - "同じ種なら status: confirmed にして chosen_name に寄せる名前を書きます。"
+  - "実際に別種なら status: ignored に変更し、pair_key を ignored_pairs に追加してください。"
+  - 確定後のファイル名変更は次のステップで自動化します。
+ignored_pairs: []
+warnings: []
