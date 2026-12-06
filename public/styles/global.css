@@ -150,7 +150,7 @@ main {
   background:
     linear-gradient(90deg, rgba(10, 18, 14, 0.52), rgba(10, 18, 14, 0.2) 48%, rgba(10, 18, 14, 0.06)),
     linear-gradient(0deg, rgba(10, 18, 14, 0.28), rgba(10, 18, 14, 0.02) 50%),
-    url("/images/site/hero-insects.png") center / 100% auto no-repeat;
+    url("../images/site/hero-insects.png") center / 100% auto no-repeat;
   background-size: auto, auto, 100% auto;
   border-bottom: 1px solid var(--line);
 }

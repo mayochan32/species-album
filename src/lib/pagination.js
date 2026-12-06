@@ -1,3 +1,5 @@
+import { withBase } from "./paths";
+
 export const OBSERVATION_PAGE_SIZE = 60;
 export const PAGE_SIZE_OPTIONS = [12, 60, 120, 240];
 export const FEATURED_PAGE_SIZE_OPTIONS = PAGE_SIZE_OPTIONS;
@@ -31,9 +33,11 @@ export function paginationInfo(items, page, basePath, pageSize = OBSERVATION_PAG
   };
 }
 
+// basePath はサイトルート相対（base 未適用）の形で受け取り、
+// 返す URL には withBase() で Astro の base を適用する。
 export function pageUrl(basePath, page) {
   const normalizedBasePath = basePath.endsWith("/") ? basePath : `${basePath}/`;
-  return page === 1 ? normalizedBasePath : `${normalizedBasePath}page/${page}/`;
+  return page === 1 ? withBase(normalizedBasePath) : withBase(`${normalizedBasePath}page/${page}/`);
 }
 
 export function featuredBasePathFor(pageSize) {

@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../../lib/paths";
 import { site, areaLabel, areaTag } from "../../config/site.mjs";
 import { categories, otherCategory } from "../../config/categories.mjs";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -104,7 +105,7 @@ function sectionForCategory(category) {
         <h2>{section}<small>{tags.length}</small></h2>
         <div class="tag-cloud">
           {tags.map(({ tag, count }) => (
-            <a href={`/tags/${encodeURIComponent(tag)}/`} data-tag-item data-search-name={tag}>{tag}<small>{count}</small></a>
+            <a href={withBase(`/tags/${encodeURIComponent(tag)}/`)} data-tag-item data-search-name={tag}>{tag}<small>{count}</small></a>
           ))}
         </div>
       </section>

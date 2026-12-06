@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../lib/paths";
 const { observations } = Astro.props;
 
 const species = [...new Map(observations.map((item) => [
@@ -19,7 +20,7 @@ const species = [...new Map(observations.map((item) => [
   <div class="pill-list name-results">
     {species.map((item) => (
       <a
-        href={`/tags/${encodeURIComponent(item.name)}/`}
+        href={withBase(`/tags/${encodeURIComponent(item.name)}/`)}
         data-name-item
         data-search-name={[item.name, item.scientificName].filter(Boolean).join(" ")}
       >

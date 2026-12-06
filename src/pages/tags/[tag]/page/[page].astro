@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../../../../lib/paths";
 import { site, areaLabel, areaTag } from "../../../../config/site.mjs";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import PageSizeNav from "../../../../components/PageSizeNav.astro";
@@ -50,7 +51,7 @@ const tagPageSizeBasePathFor = (pageSize) => tagBasePathFor(tag, pageSize);
         {months.map((month) => {
           const count = observationCountsByMonth.get(month) ?? 0;
           return count > 0 ? (
-            <a class="month-presence-item active" href={`/month-of-year/${month}/`} title={`${formatMonthNumber(month)}: ${count}件`} aria-label={`${formatMonthNumber(month)}に${count}件の観察記録。月別一覧へ移動`}>
+            <a class="month-presence-item active" href={withBase(`/month-of-year/${month}/`)} title={`${formatMonthNumber(month)}: ${count}件`} aria-label={`${formatMonthNumber(month)}に${count}件の観察記録。月別一覧へ移動`}>
               {formatMonthNumber(month)}
             </a>
           ) : (

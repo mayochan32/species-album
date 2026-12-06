@@ -67,6 +67,18 @@ npm run dev
 
 `site` に公開先のURLを設定してください（サイトマップ生成に使われます）。
 
+### 配置パス（base）
+
+既定はドメイン直下へのルート配置（`/`）です。サイト内のリンクや画像のパスはすべて `src/lib/paths.ts` の `withBase()` が Astro の `base` 設定に合わせて組み立てるので、コードに絶対パスを書く必要はありません。
+
+サブパスに置く場合（例: `https://example.com/species-album/`）は、ビルド時に環境変数で指定してください。
+
+```bash
+ASTRO_BASE=/species-album npm run build
+```
+
+Cloudflare Pages のようにドメイン直下（または独自ドメインのルート）に配置する場合は、何も指定しなくて構いません。
+
 ## 写真の追加と ingest の流れ
 
 ### 1. 写真を置く

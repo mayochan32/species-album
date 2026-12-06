@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../../lib/paths";
 import { site, areaLabel, areaTag } from "../../config/site.mjs";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { allSeasons, observationsBySeason } from "../../lib/observations";
@@ -11,7 +12,7 @@ import { allSeasons, observationsBySeason } from "../../lib/observations";
   </section>
   <div class="list-panel">
     {allSeasons.length > 0 ? allSeasons.map((season) => (
-      <a href={`/seasons/${encodeURIComponent(season)}/`}>
+      <a href={withBase(`/seasons/${encodeURIComponent(season)}/`)}>
         <span>{season}</span>
         <small>{observationsBySeason(season).length}件</small>
       </a>

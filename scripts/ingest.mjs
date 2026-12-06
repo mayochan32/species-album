@@ -76,8 +76,9 @@ for (const file of files) {
     missingTaxa.add(japaneseName);
   }
   const imageBase = `${slug}-${hash.slice(0, 8)}`;
-  const largePath = `/images/large/${imageBase}.webp`;
-  const thumbPath = `/images/thumb/${imageBase}.webp`;
+  // データにはルート相対（先頭スラッシュなし）で保存し、表示側で base を付ける。
+  const largePath = `images/large/${imageBase}.webp`;
+  const thumbPath = `images/thumb/${imageBase}.webp`;
 
   await writeImageIfNeeded(file, path.join(imageOutDir, "large", `${imageBase}.webp`), imageProfiles.large);
   await writeImageIfNeeded(file, path.join(imageOutDir, "thumb", `${imageBase}.webp`), imageProfiles.thumb);

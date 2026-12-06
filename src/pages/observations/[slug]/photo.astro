@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../../../lib/paths";
 import { site, areaLabel, areaTag } from "../../../config/site.mjs";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { allObservations, formatDate } from "../../../lib/observations";
@@ -15,14 +16,14 @@ const { item } = Astro.props;
 <BaseLayout title={`${item.title}の写真 | ${site.shortName}`} description={item.caption}>
   <article class="photo-viewer">
     <div class="photo-viewer-bar">
-      <a class="photo-viewer-back" href={`/observations/${item.slug}/`} data-photo-return>← 詳細ページに戻る</a>
+      <a class="photo-viewer-back" href={withBase(`/observations/${item.slug}/`)} data-photo-return>← 詳細ページに戻る</a>
       <div>
         <p class="eyebrow">{item.area} / {formatDate(item.date)}</p>
         <h1>{item.title}</h1>
       </div>
     </div>
-    <a class="photo-viewer-image" href={`/observations/${item.slug}/`} data-photo-return aria-label="詳細ページに戻る">
-      <img src={item.image.large} alt={`${item.title}の写真`} />
+    <a class="photo-viewer-image" href={withBase(`/observations/${item.slug}/`)} data-photo-return aria-label="詳細ページに戻る">
+      <img src={withBase(item.image.large)} alt={`${item.title}の写真`} />
     </a>
   </article>
   <script is:inline>

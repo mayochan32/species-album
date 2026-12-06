@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../lib/paths";
 import { formatDate } from "../lib/observations";
 
 const {
@@ -49,7 +50,7 @@ const randomDisplayLimit = Math.max(1, Number(randomLimit) || observations.lengt
       {observations.map((item, index) => (
         <a
           class="observation-card"
-          href={`/observations/${item.slug}/${linkSearch}`}
+          href={withBase(`/observations/${item.slug}/${linkSearch}`)}
           data-date={item.date}
           data-title={item.title}
           data-search-name={[item.title, item.japaneseName, item.scientificName].filter(Boolean).join(" ")}
@@ -57,7 +58,7 @@ const randomDisplayLimit = Math.max(1, Number(randomLimit) || observations.lengt
           data-index={index}
           hidden={showRandomize && index >= randomDisplayLimit ? true : undefined}
         >
-          <img src={item.image.thumb} alt={`${item.title}の写真`} loading="lazy" />
+          <img src={withBase(item.image.thumb)} alt={`${item.title}の写真`} loading="lazy" />
           <span class="card-body">
             <span class="card-title">{item.title}</span>
             <span class="card-meta">{formatDate(item.date)} / {item.area}</span>

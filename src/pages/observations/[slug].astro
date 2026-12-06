@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../../lib/paths";
 import { site, areaLabel, areaTag } from "../../config/site.mjs";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ObservationGrid from "../../components/ObservationGrid.astro";
@@ -59,14 +60,14 @@ const mapMarkerLabel = item.location?.municipality
 <BaseLayout title={`${item.title} | ${site.shortName}`} description={item.caption}>
   <nav class="top-photo-nav" data-photo-nav="all" aria-label="写真の前後移動">
     {previousItem ? (
-      <a class="top-photo-nav-link previous" href={`/observations/${previousItem.slug}/`}>
+      <a class="top-photo-nav-link previous" href={withBase(`/observations/${previousItem.slug}/`)}>
         <span>← 前の写真</span>
         <strong>{previousItem.title}</strong>
       </a>
     ) : <span class="top-photo-nav-placeholder"></span>}
-    <a class="top-photo-nav-index" href="/observations/">観察記録一覧</a>
+    <a class="top-photo-nav-index" href={withBase("/observations/")}>観察記録一覧</a>
     {nextItem ? (
-      <a class="top-photo-nav-link next" href={`/observations/${nextItem.slug}/`}>
+      <a class="top-photo-nav-link next" href={withBase(`/observations/${nextItem.slug}/`)}>
         <span>次の写真 →</span>
         <strong>{nextItem.title}</strong>
       </a>
@@ -75,14 +76,14 @@ const mapMarkerLabel = item.location?.municipality
   {item.featured && (
     <nav class="top-photo-nav" data-photo-nav="featured" aria-label="おすすめ写真の前後移動" hidden>
       {featuredPreviousItem ? (
-        <a class="top-photo-nav-link previous" href={`/observations/${featuredPreviousItem.slug}/?view=featured`}>
+        <a class="top-photo-nav-link previous" href={withBase(`/observations/${featuredPreviousItem.slug}/?view=featured`)}>
           <span>← 前のおすすめ</span>
           <strong>{featuredPreviousItem.title}</strong>
         </a>
       ) : <span class="top-photo-nav-placeholder"></span>}
-      <a class="top-photo-nav-index" href="/featured/">おすすめ一覧</a>
+      <a class="top-photo-nav-index" href={withBase("/featured/")}>おすすめ一覧</a>
       {featuredNextItem ? (
-        <a class="top-photo-nav-link next" href={`/observations/${featuredNextItem.slug}/?view=featured`}>
+        <a class="top-photo-nav-link next" href={withBase(`/observations/${featuredNextItem.slug}/?view=featured`)}>
           <span>次のおすすめ →</span>
           <strong>{featuredNextItem.title}</strong>
         </a>
@@ -91,8 +92,8 @@ const mapMarkerLabel = item.location?.municipality
   )}
   <article class="detail">
     <figure class="detail-image">
-      <a class="detail-image-link" href={`/observations/${item.slug}/photo/`} aria-label={`${item.title}の写真を大きく表示`}>
-        <img src={item.image.large} alt={`${item.title}の写真`} />
+      <a class="detail-image-link" href={withBase(`/observations/${item.slug}/photo/`)} aria-label={`${item.title}の写真を大きく表示`}>
+        <img src={withBase(item.image.large)} alt={`${item.title}の写真`} />
       </a>
     </figure>
     <div class="detail-body">
@@ -109,10 +110,10 @@ const mapMarkerLabel = item.location?.municipality
         {settingParts.length > 0 && <div><dt>撮影設定</dt><dd>{settingParts.join(" / ")}</dd></div>}
       </dl>
       <div class="tag-row">
-        {item.tags.map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>)}
-        <a href={`/seasons/${encodeURIComponent(season)}/`}>{season}</a>
-        <a href={`/months/${monthKey}/`}>{formatMonth(monthKey)}</a>
-        <a href={`/month-of-year/${monthNumber}/`}>{formatMonthNumber(monthNumber)}</a>
+        {item.tags.map((tag) => <a href={withBase(`/tags/${encodeURIComponent(tag)}/`)}>{tag}</a>)}
+        <a href={withBase(`/seasons/${encodeURIComponent(season)}/`)}>{season}</a>
+        <a href={withBase(`/months/${monthKey}/`)}>{formatMonth(monthKey)}</a>
+        <a href={withBase(`/month-of-year/${monthNumber}/`)}>{formatMonthNumber(monthNumber)}</a>
       </div>
       <section class="observation-location">
         <div class="location-copy">
@@ -162,7 +163,7 @@ const mapMarkerLabel = item.location?.municipality
           <h2>同じ種の写真</h2>
           <p>{item.title}の別の写真です。角度や個体差を見比べられます。</p>
         </div>
-        <a href={`/tags/${encodeURIComponent(item.japaneseName)}/`}>
+        <a href={withBase(`/tags/${encodeURIComponent(item.japaneseName)}/`)}>
           すべて見る
         </a>
       </div>

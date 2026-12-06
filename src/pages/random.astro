@@ -2,12 +2,14 @@
 import { site, areaLabel, areaTag } from "../config/site.mjs";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { allObservations } from "../lib/observations";
+import { withBase } from "../lib/paths";
 
 const randomItems = allObservations.map((item) => ({
   slug: item.slug,
   title: item.title,
-  thumb: item.image.thumb
+  thumb: withBase(item.image.thumb)
 }));
+const observationBasePath = withBase("/observations/");
 ---
 <BaseLayout title={`ランダム観察 | ${site.shortName}`} description={`${areaLabel}で観察した生き物の写真をランダムに表示します。`}>
   <section class="page-title">
@@ -20,7 +22,7 @@ const randomItems = allObservations.map((item) => ({
     <button type="button" class="primary-action" data-random-button>ランダムに見る</button>
     <div class="random-preview" data-random-preview hidden></div>
   </section>
-  <script define:vars={{ randomItems }}>
+  <script define:vars={{ randomItems, observationBasePath }}>
     const items = randomItems;
     const button = document.querySelector("[data-random-button]");
     const preview = document.querySelector("[data-random-preview]");
@@ -41,7 +43,7 @@ const randomItems = allObservations.map((item) => ({
           <span>${item.title}</span>
         `;
       }
-      window.location.href = `/observations/${item.slug}/`;
+      window.location.href = `${observationBasePath}${item.slug}/`;
     }
 
     button?.addEventListener("click", goRandom);

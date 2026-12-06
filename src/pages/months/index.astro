@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../../lib/paths";
 import { site, areaLabel, areaTag } from "../../config/site.mjs";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { allMonths, formatMonth, observationsByMonth } from "../../lib/observations";
@@ -11,7 +12,7 @@ import { allMonths, formatMonth, observationsByMonth } from "../../lib/observati
   </section>
   <div class="list-panel">
     {allMonths.length > 0 ? allMonths.map((month) => (
-      <a href={`/months/${month}/`}>
+      <a href={withBase(`/months/${month}/`)}>
         <span>{formatMonth(month)}</span>
         <small>{observationsByMonth(month).length}件</small>
       </a>
