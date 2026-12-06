@@ -86,8 +86,10 @@ for (const file of files) {
   const memoCustomTags = memoTags.filter((tag) => knownCustomTags.has(tag));
   const otherMemoTags = memoTags.filter((tag) => !knownCustomTags.has(tag));
   const isKnownTaxon = Object.keys(effectiveTaxon).length > 0;
+  // taxa.todo.yml にだけ載っている名前は未確認のままなので、同定済みにしない。
+  const isTodoOnlyTaxon = !mainTaxa[japaneseName] && Boolean(todoTaxa[japaneseName]);
   const identificationStatus = effectiveTaxon.identification_status
-    ?? (isUnidentified || !isKnownTaxon ? "未同定" : "同定済み");
+    ?? (isUnidentified || !isKnownTaxon || isTodoOnlyTaxon ? "未同定" : "同定済み");
   const inferredTaxon = inferTaxonDefaults(japaneseName);
   const category = override.category ?? effectiveTaxon.category ?? (isUnidentified ? "未同定" : inferredTaxon.category ?? "未分類");
   const memo = override.memo === undefined ? parsed.memo : override.memo;
@@ -324,6 +326,7 @@ async function writeMissingTaxa(names, mainTaxa, todoTaxa) {
       category: inferredTaxon.category ?? null,
       group: inferredTaxon.group,
       family: null,
+      identification_status: "未同定",
       tags: inferredTaxon.tags
     };
   }
@@ -359,6 +362,7 @@ function formatTaxonTodo(value) {
     `  category: ${value.category ?? ""}`,
     `  group: ${value.group ?? ""}`,
     `  family: ${value.family ?? ""}`,
+    `  identification_status: ${value.identification_status ?? "未同定"}`,
     "  tags:"
   ];
   for (const tag of value.tags ?? []) {
